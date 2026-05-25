@@ -1,0 +1,63 @@
+{
+  "3ea23c329a866c047f5eef5895c98206c07a1400a87c0ebdbbb529d9e7772e71": {
+    "hook_type": "shock",
+    "hook_duration_seconds": 4,
+    "visual_style": "mixed",
+    "pacing": "mixed",
+    "has_text_overlay": true,
+    "text_content": "Twisha Sharma Case! I am tr@pped bro bas tu mat phasna Twisha Sharma's last message to friend",
+    "audio_mood": "emotional",
+    "cta_present": false,
+    "viral_factors": [
+      "Addresses a sensitive, real-life dowry death case (Twisha Sharma)",
+      "Highlights a deeply rooted social issue of marital abuse and dowry in Indian society",
+      "Speaker's passionate and direct commentary resonates with the audience",
+      "Uses a mix of shocking real-life footage and poignant images to convey the message",
+      "Creates awareness and encourages conversation on women's rights in marriage"
+    ],
+    "niche": "social commentary",
+    "target_audience": "Young to middle-aged adults, particularly women, in India and the Indian diaspora concerned with social justice, women's rights, and marriage customs.",
+    "summary": "This video passionately discusses the tragic Twisha Sharma case, using it as a poignant example to shed light on the systemic issues of dowry and marital abuse prevalent in India. The speaker emphasizes that women are partners, not commodities, and challenges societal norms that force women to endure suffering under the guise of 'adjustment'. It's a call to action against transactional marriages and emotional abuse."
+  },
+  "1eb9acf2ca872f12c97959985fd5a871565ef3023337236853e53806288ea222": {
+    "hook_type": "tutorial",
+    "hook_duration_seconds": 3,
+    "visual_style": "aesthetic",
+    "pacing": "fast_cuts",
+    "has_text_overlay": true,
+    "text_content": "The video starts with \"Your Supplements Are Not Working For You Because You Are Not Taking Them Correctly.\" Subsequent slides provide guidance on optimal timing for various supplements (e.g., Vitamin C, Iron, Magnesium) and combinations to avoid (e.g., Iron + Calcium, Magnesium + Zinc), ending with the clinic's branding.",
+    "audio_mood": "energetic",
+    "cta_present": false,
+    "viral_factors": [
+      "Provides highly practical and actionable health advice",
+      "Addresses a common problem and offers solutions",
+      "Information is presented in a clear, digestible text-overlay format",
+      "Expert-backed content builds credibility and trust",
+      "Strong, curiosity-inducing hook grabs attention instantly"
+    ],
+    "niche": "Health & Wellness",
+    "target_audience": "Health-conscious adults interested in optimizing their supplement intake and improving overall well-being.",
+    "summary": "This reel explains common mistakes in taking supplements and provides clear, actionable advice on when to take specific vitamins and minerals, as well as which combinations to avoid. The video aims to educate viewers on maximizing the effectiveness of their supplement regimen with expert tips.",
+    "views": 252895
+  },
+  "df0a5f89a26613beabeca2132a47c0272b75b17966ead5e14f11841b7bc57b47": {
+    "hook_type": "story",
+    "hook_duration_seconds": 3,
+    "visual_style": "bright",
+    "pacing": "mixed",
+    "has_text_overlay": true,
+    "text_content": "PoV: Me peacefully leaving after finishing work on time 💼😊 Le Satff: \"Maam, one more patient\"",
+    "audio_mood": "energetic",
+    "cta_present": false,
+    "viral_factors": [
+      "Relatable workplace humor",
+      "Unexpected punchline/twist",
+      "Exaggerated, comical reactions",
+      "Use of a trending audio",
+      "Common experience for service professionals"
+    ],
+    "niche": "Workplace humor",
+    "target_audience": "Working professionals, especially those in client-facing or service roles (e.g., medical, beauty), 25-45 years old",
+    "summary": "A woman happily dances out of her office after finishing work on time, only to be humorously interrupted by a staff member informing her of 'one more patient'. The video captures the relatable frustration of last-minute tasks with an energetic soundtrack and expressive acting."
+  }
+}

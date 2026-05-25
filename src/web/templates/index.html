@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Agent — Viral Content Strategy</title>
+  <meta name="description" content="AI-powered Instagram content analysis and viral script generation for creators and agencies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design tokens ─────────────────────────────────────────────────── */
+    :root {
+      --bg:            #09090f;
+      --bg-card:       rgba(255,255,255,0.03);
+      --bg-card-hover: rgba(255,255,255,0.055);
+      --border:        rgba(255,255,255,0.08);
+      --border-hi:     rgba(139,92,246,0.35);
+      --purple:        #8b5cf6;
+      --pink:          #ec4899;
+      --gradient:      linear-gradient(135deg,#8b5cf6 0%,#ec4899 100%);
+      --ig-gradient:   linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+      --text:          #f1f5f9;
+      --muted:         #64748b;
+      --muted2:        #94a3b8;
+      --success:       #10b981;
+      --warning:       #f59e0b;
+      --error:         #ef4444;
+      --radius:        16px;
+      --radius-sm:     10px;
+      --shadow:        0 24px 64px rgba(0,0,0,0.7);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Ambient glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -300px; left: 50%;
+      transform: translateX(-50%);
+      width: 900px; height: 500px;
+      background: radial-gradient(ellipse, rgba(139,92,246,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Screens ───────────────────────────────────────────────────────── */
+    .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ── INPUT SCREEN ──────────────────────────────────────────────────── */
+    #screen-input { align-items: center; justify-content: center; padding: 60px 24px; }
+    .hero { max-width: 580px; width: 100%; text-align: center; }
+
+    .logo {
+      display: inline-flex; align-items: center; gap: 12px;
+      margin-bottom: 40px;
+    }
+    .logo-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--ig-gradient);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(220,39,67,0.25);
+    }
+    .logo-name { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .logo-name span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .hero h1 {
+      font-size: clamp(30px, 5.5vw, 52px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+    .hero h1 .grad { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 16px; color: var(--muted2); margin-bottom: 44px; max-width: 420px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+
+    /* Input card */
+    .input-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+    }
+    .input-lbl { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: block; }
+    .input-row { display: flex; gap: 10px; }
+    .input-wrap { position: relative; flex: 1; }
+    .input-at {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--purple); font-weight: 700; font-size: 16px;
+    }
+    .username-input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px 13px 30px;
+      color: var(--text); font-size: 16px; font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .username-input:focus {
+      border-color: var(--purple);
+      background: rgba(139,92,246,0.07);
+      box-shadow: 0 0 0 4px rgba(139,92,246,0.1);
+    }
+    .username-input::placeholder { color: var(--muted); }
+
+    .btn-analyze {
+      padding: 13px 26px;
+      background: var(--gradient);
+      border: none; border-radius: 12px;
+      color: #fff; font-size: 15px; font-weight: 600; font-family: inherit;
+      cursor: pointer; white-space: nowrap;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 20px rgba(139,92,246,0.35);
+    }
+    .btn-analyze:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(139,92,246,0.5); }
+    .btn-analyze:active { transform: translateY(0); }
+    .btn-analyze:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+
+
+    .how-it-works { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 44px; }
+    .hiw-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 20px 16px; text-align: center;
+      transition: border-color 0.2s;
+    }
+    .hiw-card:hover { border-color: var(--border-hi); }
+    .hiw-num {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--gradient); color: #fff;
+      font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    }
+    .hiw-card p { font-size: 13px; color: var(--muted2); line-height: 1.5; }
+
+    /* ── PROGRESS SCREEN ───────────────────────────────────────────────── */
+    #screen-progress { align-items: center; justify-content: center; padding: 40px 24px; }
+    .progress-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 40px 36px;
+      max-width: 500px; width: 100%;
+      box-shadow: var(--shadow); backdrop-filter: blur(20px);
+    }
+    .progress-header { text-align: center; margin-bottom: 36px; }
+    .progress-header h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .progress-header h2 span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .progress-header p { font-size: 13px; color: var(--muted); }
+
+    .steps { display: flex; flex-direction: column; gap: 4px; }
+    .step-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 14px; border-radius: 10px; border: 1px solid transparent;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .step-row.running { background: rgba(139,92,246,0.07); border-color: rgba(139,92,246,0.18); }
+    .step-row.done { background: rgba(16,185,129,0.04); }
+
+    .step-icon {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border);
+      font-size: 13px; color: var(--muted);
+      transition: all 0.3s;
+    }
+    .step-row.running .step-icon { border-color: var(--purple); background: rgba(139,92,246,0.12); animation: pulse 1.6s ease-in-out infinite; }
+    .step-row.done .step-icon { border-color: var(--success); background: rgba(16,185,129,0.12); color: var(--success); }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(139,92,246,0.4); }
+      50% { box-shadow: 0 0 0 7px rgba(139,92,246,0); }
+    }
+    .step-text strong { display: block; font-size: 14px; font-weight: 500; }
+    .step-text small { font-size: 12px; color: var(--muted); }
+
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(139,92,246,0.25); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .pbar-wrap { margin-top: 28px; height: 4px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+    .pbar-fill { height: 100%; background: var(--gradient); border-radius: 99px; width: 0%; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+
+    .err-box { display: none; margin-top: 20px; padding: 14px 16px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 10px; font-size: 13px; color: #fca5a5; }
+
+    /* ── RESULTS SCREEN ────────────────────────────────────────────────── */
+    #screen-results { padding: 0; }
+    .results-nav {
+      padding: 14px 32px; border-bottom: 1px solid var(--border);
+      background: rgba(9,9,15,0.85); backdrop-filter: blur(20px);
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+    .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gradient); }
+    .btn-back {
+      padding: 7px 16px; border: 1px solid var(--border); border-radius: 8px;
+      background: rgba(255,255,255,0.04); color: var(--muted2); font-size: 13px; font-family: inherit; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-back:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+
+    .results-body { max-width: 1020px; margin: 0 auto; padding: 44px 24px 100px; }
+
+    /* Profile header */
+    .profile-row { display: flex; align-items: center; gap: 18px; margin-bottom: 32px; }
+    .avatar {
+      width: 60px; height: 60px; border-radius: 16px;
+      background: var(--ig-gradient);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+    }
+    .profile-info h2 { font-size: 26px; font-weight: 900; letter-spacing: -0.8px; margin-bottom: 8px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      padding: 3px 11px; border-radius: 99px; font-size: 12px; font-weight: 500; border: 1px solid;
+    }
+    .pill-purple { color: var(--purple); border-color: rgba(139,92,246,0.3); background: rgba(139,92,246,0.08); }
+    .pill-pink   { color: var(--pink);   border-color: rgba(236,72,153,0.3); background: rgba(236,72,153,0.08); }
+    .pill-green  { color: var(--success); border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.08); }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 52px; }
+    .stat {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .stat:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+    .stat-n { font-size: 30px; font-weight: 900; letter-spacing: -1.5px; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Section header */
+    .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .sec-head h3 { font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .sec-line { flex: 1; height: 1px; background: var(--border); }
+
+    /* Viral cards */
+    .viral-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px,1fr)); gap: 16px; margin-bottom: 52px; }
+    .viral-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .viral-card:hover { background: var(--bg-card-hover); border-color: var(--border-hi); }
+    .vc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .views-num { font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+    .views-sub { font-size: 11px; color: var(--muted); }
+    .hook-pill {
+      padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; text-transform: capitalize;
+      background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.2); color: var(--purple);
+    }
+    .vc-summary { font-size: 13px; color: var(--muted2); margin-bottom: 14px; line-height: 1.65; }
+    .signals { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 16px; }
+    .sig { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted2); }
+    .sig-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--purple); flex-shrink: 0; }
+    .factors-block { border-top: 1px solid var(--border); padding-top: 14px; }
+    .factors-lbl { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .factor { font-size: 12px; color: var(--muted2); margin-bottom: 4px; display: flex; gap: 6px; }
+    .factor::before { content: '›'; color: var(--purple); flex-shrink: 0; }
+
+    /* Patterns box */
+    .patterns-box {
+      background: linear-gradient(135deg,rgba(139,92,246,0.07),rgba(236,72,153,0.07));
+      border: 1px solid rgba(139,92,246,0.14);
+      border-radius: 12px; padding: 20px 24px; margin-bottom: 52px;
+      font-size: 14px; color: var(--muted2); line-height: 1.75;
+    }
+    .patterns-box strong { display: block; font-size: 11px; font-weight: 700; color: var(--purple); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+
+    /* Script accordion */
+    .scripts-list { display: flex; flex-direction: column; gap: 10px; }
+    .script-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .script-card:hover { border-color: rgba(139,92,246,0.2); }
+    .script-card.open { border-color: var(--border-hi); }
+
+    .sc-head {
+      display: flex; align-items: center; gap: 16px;
+      padding: 18px 22px; cursor: pointer; user-select: none;
+    }
+    .sc-num {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--gradient);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .sc-meta { flex: 1; min-width: 0; }
+    .sc-meta h4 { font-size: 15px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-hook { font-size: 13px; color: var(--muted); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-badges { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .vbadge { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; border: 1px solid; }
+    .vbadge.explosive { color: #f87171; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.1); }
+    .vbadge.very_high { color: #fbbf24; border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.1); }
+    .vbadge.high      { color: #34d399; border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.1); }
+    .len-badge { font-size: 12px; color: var(--muted); }
+    .chevron { color: var(--muted); font-size: 20px; transition: transform 0.3s; flex-shrink: 0; line-height: 1; }
+    .script-card.open .chevron { transform: rotate(180deg); }
+
+    .sc-body { display: none; border-top: 1px solid var(--border); padding: 4px 22px 24px; }
+    .script-card.open .sc-body { display: block; }
+
+    .why-box {
+      background: rgba(139,92,246,0.06); border-left: 3px solid var(--purple);
+      padding: 12px 16px; border-radius: 0 8px 8px 0;
+      font-size: 13px; color: var(--muted2); line-height: 1.65; margin: 20px 0;
+    }
+    .setup-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 9px; margin-bottom: 24px; }
+    .setup-item { background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+    .setup-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+    .setup-val { font-size: 13px; color: var(--text); }
+
+    .scenes-lbl { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+    .scenes { display: flex; flex-direction: column; }
+    .scene-row { display: flex; gap: 14px; }
+    .scene-left { display: flex; flex-direction: column; align-items: center; }
+    .scene-n {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--purple);
+    }
+    .scene-vline { width: 1px; background: var(--border); flex: 1; margin: 4px 0; min-height: 12px; }
+    .scene-row:last-child .scene-vline { display: none; }
+    .scene-right { flex: 1; padding-bottom: 18px; }
+    .scene-dur { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .scene-do { font-size: 13px; color: var(--muted2); margin-bottom: 5px; }
+    .scene-say {
+      font-size: 14px; color: var(--text); font-style: italic;
+      background: rgba(255,255,255,0.03); border-left: 2px solid var(--pink);
+      padding: 7px 12px; border-radius: 0 7px 7px 0; margin: 6px 0;
+    }
+    .scene-silent { font-size: 12px; color: var(--muted); font-style: italic; margin: 4px 0; }
+    .scene-txt { font-size: 12px; color: var(--purple); margin-top: 4px; }
+    .scene-exp { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 3px; }
+
+    .tips-block {
+      margin-top: 20px; padding: 14px 16px;
+      background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.14);
+      border-radius: 10px;
+    }
+    .tips-lbl { font-size: 11px; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .tip { font-size: 13px; color: var(--muted2); display: flex; gap: 7px; margin-bottom: 5px; }
+    .tip::before { content: '✓'; color: var(--success); flex-shrink: 0; }
+
+    /* ── Responsive ────────────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .how-it-works { grid-template-columns: 1fr; }
+      .setup-grid { grid-template-columns: 1fr; }
+      .signals { grid-template-columns: 1fr; }
+      .input-row { flex-direction: column; }
+      .results-nav { padding: 12px 16px; }
+      .viral-grid { grid-template-columns: 1fr; }
+      .sc-badges { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     INPUT SCREEN
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-input" class="screen active">
+  <div class="hero">
+    <div class="logo">
+      <div class="logo-icon">📱</div>
+      <div class="logo-name"><span>Instagram</span> Agent</div>
+    </div>
+
+    <h1>Turn Viral Reels Into<br><span class="grad">Your Next Hit Content</span></h1>
+    <p>Enter any public Instagram profile. AI analyses what went viral and writes 7 ready-to-film scripts for your client — in minutes.</p>
+
+    <div class="input-card">
+      <label class="input-lbl">Instagram Username</label>
+      <div class="input-row">
+        <div class="input-wrap">
+          <span class="input-at">@</span>
+          <input
+            id="username-input"
+            class="username-input"
+            type="text"
+            placeholder="drnikita_derm"
+            autocomplete="off" autocorrect="off"
+            autocapitalize="none" spellcheck="false"
+          />
+        </div>
+        <button class="btn-analyze" id="btn-start" onclick="startAnalysis()">Analyze &rarr;</button>
+      </div>
+    </div>
+
+    <div class="how-it-works">
+      <div class="hiw-card">
+        <div class="hiw-num">1</div>
+        <p>Scrapes top Reels from the profile using AI-powered data collection</p>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-num">2</div>
+        <p>Gemini watches each Reel and extracts what made it go viral</p>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-num">3</div>
+        <p>Writes 7 explosive scripts the client can film immediately</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     PROGRESS SCREEN
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-progress" class="screen">
+  <div class="progress-card">
+    <div class="progress-header">
+      <h2>Analysing <span id="prog-username">@username</span></h2>
+      <p>This takes 1&ndash;3 minutes. Keep this tab open.</p>
+    </div>
+
+    <ul class="steps" id="steps-list">
+      <li class="step-row" id="step-1">
+        <div class="step-icon">1</div>
+        <div class="step-text">
+          <strong>Fetch posts from Instagram</strong>
+          <small id="step-1-detail"></small>
+        </div>
+      </li>
+      <li class="step-row" id="step-2">
+        <div class="step-icon">2</div>
+        <div class="step-text">
+          <strong>Rank Reels by view count</strong>
+          <small id="step-2-detail"></small>
+        </div>
+      </li>
+      <li class="step-row" id="step-3">
+        <div class="step-icon">3</div>
+        <div class="step-text">
+          <strong>Download &amp; analyse top Reels</strong>
+          <small id="step-3-detail"></small>
+        </div>
+      </li>
+      <li class="step-row" id="step-4">
+        <div class="step-icon">4</div>
+        <div class="step-text">
+          <strong>Generate 7 viral content scripts</strong>
+          <small id="step-4-detail"></small>
+        </div>
+      </li>
+      <li class="step-row" id="step-5">
+        <div class="step-icon">5</div>
+        <div class="step-text">
+          <strong>Finalise &amp; clean up</strong>
+          <small id="step-5-detail"></small>
+        </div>
+      </li>
+    </ul>
+
+    <div class="pbar-wrap"><div class="pbar-fill" id="pbar"></div></div>
+    <div class="err-box" id="err-box"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     RESULTS SCREEN
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <nav class="results-nav">
+    <div class="nav-brand"><div class="nav-dot"></div> Instagram Agent</div>
+    <button class="btn-back" onclick="showScreen('input')">&larr; New Analysis</button>
+  </nav>
+  <div class="results-body" id="results-body"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════════════════════ -->
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+
+
+function fmt(n) {
+  if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(0) + 'K';
+  return String(n);
+}
+
+function cap(s) {
+  return (s||'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function clean(v) {
+  if (!v || typeof v !== 'string') return '';
+  const l = v.trim().toLowerCase();
+  if (['empty string','none','n/a','-',''].includes(l)) return '';
+  return v.trim();
+}
+
+// ── Progress ─────────────────────────────────────────────────────────────────
+const STEP_PCT = {1:15, 2:32, 3:66, 4:88, 5:100};
+
+function updateStep(n, status, detail) {
+  const row  = document.getElementById('step-' + n);
+  if (!row) return;
+  row.className = 'step-row ' + status;
+  const icon = row.querySelector('.step-icon');
+  icon.innerHTML = status === 'running'
+    ? '<div class="spinner"></div>'
+    : status === 'done' ? '&#10003;' : n;
+  if (detail) document.getElementById('step-' + n + '-detail').textContent = detail;
+  document.getElementById('pbar').style.width = (STEP_PCT[n]||0) + '%';
+}
+
+// ── Start analysis ────────────────────────────────────────────────────────────
+async function startAnalysis() {
+  const username = document.getElementById('username-input').value.trim().replace('@','');
+  if (!username) { document.getElementById('username-input').focus(); return; }
+
+  // Reset progress
+  for (let i=1;i<=5;i++) {
+    const row = document.getElementById('step-'+i);
+    row.className = 'step-row';
+    row.querySelector('.step-icon').innerHTML = i;
+    document.getElementById('step-'+i+'-detail').textContent = '';
+  }
+  document.getElementById('pbar').style.width = '0%';
+  document.getElementById('err-box').style.display = 'none';
+  document.getElementById('prog-username').textContent = '@' + username;
+  document.getElementById('btn-start').disabled = true;
+  showScreen('progress');
+
+  try {
+    const r = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({username})   // settings handled server-side by config.py
+    });
+    const {job_id} = await r.json();
+    openStream(job_id);
+  } catch(e) {
+    showErr('Could not start analysis: ' + e.message);
+    document.getElementById('btn-start').disabled = false;
+  }
+}
+
+function openStream(jobId) {
+  const es = new EventSource('/api/stream/' + jobId);
+  es.onmessage = (e) => {
+    const ev = JSON.parse(e.data);
+    if (ev.type === 'step') {
+      updateStep(ev.step, ev.status, ev.detail);
+    } else if (ev.type === 'result') {
+      es.close();
+      renderResults(ev.data);
+      showScreen('results');
+      document.getElementById('btn-start').disabled = false;
+    } else if (ev.type === 'error') {
+      es.close();
+      showErr(ev.message);
+      document.getElementById('btn-start').disabled = false;
+    }
+  };
+  es.onerror = () => {
+    es.close();
+    showErr('Connection lost. Please try again.');
+    document.getElementById('btn-start').disabled = false;
+  };
+}
+
+function showErr(msg) {
+  const b = document.getElementById('err-box');
+  b.textContent = 'Error: ' + msg;
+  b.style.display = 'block';
+}
+
+// ── Render Results ────────────────────────────────────────────────────────────
+function renderResults(data) {
+  const {username, total_reels, reels_analysed, suggestions} = data;
+  const scripts  = suggestions.scripts || [];
+  const niche    = suggestions.niche || '';
+  const audience = suggestions.target_audience || '';
+  const patterns = suggestions.viral_patterns_summary || '';
+  const topViews = reels_analysed.length ? Math.max(...reels_analysed.map(r=>r.views)) : 0;
+
+  let h = '';
+
+  // Profile
+  h += `<div class="profile-row">
+    <div class="avatar">&#128247;</div>
+    <div class="profile-info">
+      <h2>@${username}</h2>
+      <div class="badge-row">
+        ${niche ? `<span class="pill pill-purple">${cap(niche)}</span>` : ''}
+        <span class="pill pill-green">${total_reels} reels on profile</span>
+        <span class="pill pill-pink">${scripts.length} scripts ready</span>
+      </div>
+    </div>
+  </div>`;
+
+  // Stats
+  h += `<div class="stats">
+    <div class="stat"><div class="stat-n">${fmt(topViews)}</div><div class="stat-l">Top Reel Views</div></div>
+    <div class="stat"><div class="stat-n">${total_reels}</div><div class="stat-l">Reels Scraped</div></div>
+    <div class="stat"><div class="stat-n">${reels_analysed.length}</div><div class="stat-l">Reels Analysed</div></div>
+    <div class="stat"><div class="stat-n">${scripts.length}</div><div class="stat-l">Scripts Generated</div></div>
+  </div>`;
+
+  // Viral Analysis
+  h += `<div class="sec-head"><h3>Viral Content Analysis</h3><div class="sec-line"></div></div>
+        <div class="viral-grid">`;
+
+  for (const reel of reels_analysed) {
+    const a = reel.analysis;
+    h += `<div class="viral-card">
+      <div class="vc-top">
+        <div>
+          <div class="views-num">${fmt(reel.views)}</div>
+          <div class="views-sub">views &middot; <a href="${reel.url||'#'}" target="_blank" style="color:var(--purple);text-decoration:none">View &#8599;</a></div>
+        </div>
+        <span class="hook-pill">${cap(a.hook_type)} hook</span>
+      </div>
+      <div class="vc-summary">${a.summary||''}</div>
+      <div class="signals">
+        <div class="sig"><span class="sig-dot"></span>${cap(a.visual_style)}</div>
+        <div class="sig"><span class="sig-dot"></span>${cap(a.pacing)}</div>
+        <div class="sig"><span class="sig-dot"></span>${cap(a.audio_mood)} audio</div>
+        <div class="sig"><span class="sig-dot"></span>Hook: ${a.hook_duration_seconds}s</div>
+      </div>
+      ${a.viral_factors&&a.viral_factors.length ? `
+      <div class="factors-block">
+        <div class="factors-lbl">Why it went viral</div>
+        ${a.viral_factors.map(f=>`<div class="factor">${f}</div>`).join('')}
+      </div>` : ''}
+    </div>`;
+  }
+  h += '</div>';
+
+  // Patterns
+  if (patterns) {
+    h += `<div class="patterns-box"><strong>Key Viral Patterns &mdash; Applied to All Scripts</strong>${patterns}</div>`;
+  }
+
+  // Scripts
+  h += `<div class="sec-head"><h3>Content Scripts</h3><div class="sec-line"></div></div>
+        <div class="scripts-list">`;
+
+  for (const s of scripts) {
+    const vc = (s.virality_score||'high').toLowerCase().replace(' ','_');
+    const vl = (s.virality_score||'HIGH').replace('_',' ').toUpperCase();
+
+    const setupCells = [
+      {l:'Length',    v: s.video_length_seconds+'s'},
+      {l:'Setting',   v: s.setting||'—'},
+      {l:'Outfit',    v: s.outfit||'—'},
+      {l:'Audio',     v: s.audio_vibe||'—'},
+    ];
+    if (s.props&&s.props.length) setupCells.push({l:'Props', v:s.props.join(', ')});
+
+    const scenesH = (s.scenes||[]).map(sc => {
+      const say = clean(sc.what_to_say);
+      const txt = clean(sc.text_on_screen);
+      const exp = clean(sc.facial_expression);
+      return `<div class="scene-row">
+        <div class="scene-left">
+          <div class="scene-n">${sc.scene_number}</div>
+          <div class="scene-vline"></div>
+        </div>
+        <div class="scene-right">
+          <div class="scene-dur">${sc.duration_seconds}s</div>
+          <div class="scene-do">${sc.what_to_do||''}</div>
+          ${say
+            ? `<div class="scene-say">&ldquo;${say}&rdquo;</div>`
+            : `<div class="scene-silent">Silent &mdash; expression tells the story</div>`}
+          ${txt ? `<div class="scene-txt">&#128221; On screen: &ldquo;${txt}&rdquo;</div>` : ''}
+          ${exp ? `<div class="scene-exp">&#128578; ${exp}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const tipsH = (s.shooting_tips||[]).map(t=>`<div class="tip">${t}</div>`).join('');
+
+    h += `<div class="script-card" id="sc-${s.idea_number}">
+      <div class="sc-head" onclick="toggleScript('sc-${s.idea_number}')">
+        <div class="sc-num">${s.idea_number}</div>
+        <div class="sc-meta">
+          <h4>${s.title||'Untitled'}</h4>
+          <div class="sc-hook">&ldquo;${s.hook_line||''}&rdquo;</div>
+        </div>
+        <div class="sc-badges">
+          <span class="vbadge ${vc}">${vl}</span>
+          <span class="len-badge">${s.video_length_seconds}s</span>
+        </div>
+        <div class="chevron">&#8964;</div>
+      </div>
+      <div class="sc-body">
+        <div class="why-box">${s.why_viral||''}</div>
+        <div class="setup-grid">
+          ${setupCells.map(c=>`<div class="setup-item"><div class="setup-lbl">${c.l}</div><div class="setup-val">${c.v}</div></div>`).join('')}
+        </div>
+        <div class="scenes-lbl">Shooting Script</div>
+        <div class="scenes">${scenesH}</div>
+        ${tipsH ? `<div class="tips-block"><div class="tips-lbl">Shooting Tips</div>${tipsH}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  h += '</div>';
+  document.getElementById('results-body').innerHTML = h;
+}
+
+function toggleScript(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// Enter key triggers analysis
+document.getElementById('username-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startAnalysis();
+});
+</script>
+</body>
+</html>
